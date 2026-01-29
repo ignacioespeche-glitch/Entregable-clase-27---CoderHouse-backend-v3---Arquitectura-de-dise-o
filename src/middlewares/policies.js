@@ -1,8 +1,13 @@
-export const policies = roles => {
+export const policies = (roles) => {
   return (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
-      return res.status(403).send("Prohibido");
+    if (!req.user) {
+      return res.status(401).send({ error: "No autorizado" });
     }
+
+    if (!roles.includes(req.user.role)) {
+      return res.status(403).send({ error: "Prohibido" });
+    }
+
     next();
   };
 };

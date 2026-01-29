@@ -1,8 +1,21 @@
-import { Router } from "express";
-import { getProducts } from "../controllers/products.controller.js";
+import mongoose from "mongoose";
 
-const router = Router();
+const productSchema = new mongoose.Schema({
+  title: {
+    type: String,
+    required: true
+  },
+  description: String,
+  price: {
+    type: Number,
+    required: true
+  },
+  stock: {
+    type: Number,
+    default: 0
+  }
+});
 
-router.get("/", getProducts);
+const ProductModel = mongoose.model("Product", productSchema);
 
-export default router;
+export default ProductModel;

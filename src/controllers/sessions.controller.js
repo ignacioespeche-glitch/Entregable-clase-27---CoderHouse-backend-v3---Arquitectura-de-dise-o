@@ -28,7 +28,8 @@ export const register = async (req, res) => {
       first_name,
       last_name,
       email,
-      password: hashedPassword
+      password: hashedPassword,
+      role: "user"
     });
 
     res.send({
@@ -56,6 +57,25 @@ export const login = async (req, res) => {
       });
     }
 
+    /* ===== LOGIN ADMIN (por .env) ===== */
+    if (
+      email === process.env.ADMIN_EMAIL &&
+      password === process.env.ADMIN_PASSWORD
+    ) {
+      const token = jwt.sign(
+        { email, role: "admin" },
+        process.env.JWT_SECRET,
+        { expiresIn: "1h" }
+      );
+
+      return res.send({
+        status: "success",
+        message: "Admin logueado",
+        token
+      });
+    }
+
+    /* ===== LOGIN USUARIO NORMAL ===== */
     const user = await UserModel.findOne({ email });
 
     if (!user) {
@@ -76,12 +96,13 @@ export const login = async (req, res) => {
 
     const token = jwt.sign(
       { id: user._id, email: user.email, role: user.role },
-      "coderSecret",
+      process.env.JWT_SECRET,
       { expiresIn: "1h" }
     );
 
     res.send({
       status: "success",
+      message: "Usuario logueado",
       token
     });
   } catch (error) {

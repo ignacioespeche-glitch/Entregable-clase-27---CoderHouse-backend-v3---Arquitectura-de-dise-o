@@ -54,3 +54,5 @@ passport.deserializeUser(async (id, done) => {
   const user = await UserModel.findById(id);
   done(null, user);
 });
+
+export default passport;
